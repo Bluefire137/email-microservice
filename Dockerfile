@@ -1,0 +1,14 @@
+FROM python:3.12-slim
+
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y postgresql-client && rm -rf /var/lib/apt/lists/*
+
+COPY requirements.txt .
+RUN pip install -r requirements.txt
+
+COPY . .
+
+RUN python -m grpc_tools.protoc -I=. --python_out=. --grpc_python_out=. proto/email.proto
+
+CMD ["python", "-m", "src.server"]
